@@ -64,6 +64,9 @@
     "switch": {
       "knob_off": {
         "name": "Allow off from knob"
+      },
+      "led_follow": {
+        "name": "LED follows speed"
       }
     }
   },

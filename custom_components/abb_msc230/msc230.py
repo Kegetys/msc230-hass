@@ -16,6 +16,7 @@ _LOGGER = logging.getLogger(__name__)
 
 MANUFACTURER_ID = 1162  # Taelek Oy
 
+CHAR_VERSIONS = "2be32db1-5f6b-4cbd-8813-8d6dfb164900"
 CHAR_POWER = "2be32db1-5f6b-5bd8-8138-d6dfb1649000"
 CHAR_SETTINGS = "2be32db1-5f6b-5bd8-8238-d6dfb1649000"
 CHAR_CALENDAR_WEEKEND = "2be32db1-5f6b-5bd8-8338-d6dfb1649000"
@@ -61,6 +62,28 @@ class Settings:
     knob_off: bool  # knob off position turns the fan off
     power_min: int  # 0-100 %
     led_brightness: int  # 0-100 %
+
+
+@dataclass(frozen=True)
+class Versions:
+    """Device version information."""
+
+    hardware: str
+    software: int
+    bootloader: int
+    device_type: int
+
+
+def _parse_versions(data: bytes) -> Versions | None:
+    """Last bytes: hardware string (4), software, bootloader, device type."""
+    if len(data) < 7:
+        return None
+    return Versions(
+        hardware=data[-7:-3].split(b"\x00", 1)[0].decode(errors="ignore").strip(),
+        software=data[-3],
+        bootloader=data[-2],
+        device_type=data[-1],
+    )
 
 
 def parse_advertisement(data: bytes) -> Advertisement | None:
@@ -109,19 +132,31 @@ async def _connect(ble_device: BLEDevice, require_pair: bool = False) -> BleakCl
     return client
 
 
-async def async_read_settings(ble_device: BLEDevice) -> Settings:
-    """Connect and read settings."""
+async def async_read_settings(
+    ble_device: BLEDevice,
+) -> tuple[Settings, Versions | None]:
+    """Connect and read settings and version information."""
     async with asyncio.timeout(OPERATION_TIMEOUT):
         return await _async_read_settings(ble_device)
 
 
-async def _async_read_settings(ble_device: BLEDevice) -> Settings:
+async def _async_read_settings(
+    ble_device: BLEDevice,
+) -> tuple[Settings, Versions | None]:
     client = await _connect(ble_device)
     try:
-        return _parse_settings(
+        settings = _parse_settings(
             await client.read_gatt_char(CHAR_POWER),
             await client.read_gatt_char(CHAR_SETTINGS),
         )
+        try:
+            data = await client.read_gatt_char(CHAR_VERSIONS)
+            _LOGGER.debug("Versions register: %s", data.hex())
+            versions = _parse_versions(data)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Reading versions failed: %s", err)
+            versions = None
+        return settings, versions
     finally:
         await client.disconnect()
 

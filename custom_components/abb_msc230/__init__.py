@@ -23,11 +23,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: MSC230ConfigEntry) -> bo
     if not ble_device:
         raise ConfigEntryNotReady(f"Device {address} not found")
     try:
-        settings = await async_read_settings(ble_device)
+        settings, versions = await async_read_settings(ble_device)
     except Exception as err:  # noqa: BLE001
         raise ConfigEntryNotReady(f"Reading settings from {address} failed: {err}") from err
 
-    coordinator = MSC230Coordinator(hass, entry, settings)
+    coordinator = MSC230Coordinator(hass, entry, settings, versions)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.async_on_unload(coordinator.async_start())

@@ -64,6 +64,9 @@
     "switch": {
       "knob_off": {
         "name": "Salli sammutus nupista"
+      },
+      "led_follow": {
+        "name": "Ledi seuraa nopeutta"
       }
     }
   },

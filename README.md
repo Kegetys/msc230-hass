@@ -25,9 +25,10 @@ What this means for you:
 - **Fan**: sets the speed according to the control mode.
 - **Minimum speed**: a value kept only in Home Assistant. Fan speeds 1–100 % are scaled to the range from this value up to 100 %, so the fan never runs below the speed at which it starts turning.
 - **Allow off from knob**: lets the off position of the physical knob turn the fan off at any time.
-- **LED brightness**: brightness of the device's LED.
+- **LED brightness**: brightness of the device's LED. When **LED follows speed** is on, this is the maximum brightness.
+- **LED follows speed**: every speed change also sets the LED brightness to the maximum brightness × the fan percentage.
 - **Synchronized**: on when all changes have been written to the device.
-- **Speed**: the speed the fan is actually running at, read from the device's advertisement.
+- **Speed**: the speed the fan is actually running at, read from the device's advertisement and scaled like the fan (0 % when turned off with the knob). The unscaled value is in the `device_speed` attribute.
 
 ## Control mode (integration options)
 

@@ -23,6 +23,7 @@ from .msc230 import (
     MANUFACTURER_ID,
     Advertisement,
     Settings,
+    Versions,
     async_write_settings,
     parse_advertisement,
 )
@@ -34,7 +35,11 @@ class MSC230Coordinator(PassiveBluetoothDataUpdateCoordinator):
     """Tracks advertisements and writes settings with a delay."""
 
     def __init__(
-        self, hass: HomeAssistant, entry: ConfigEntry, settings: Settings
+        self,
+        hass: HomeAssistant,
+        entry: ConfigEntry,
+        settings: Settings,
+        versions: Versions | None,
     ) -> None:
         """Initialize."""
         super().__init__(
@@ -48,8 +53,11 @@ class MSC230Coordinator(PassiveBluetoothDataUpdateCoordinator):
         self.title = entry.title
         self.control_mode: str = entry.options.get(CONF_CONTROL_MODE, MODE_ECO_SPEED)
         self.settings = settings
+        self.versions = versions
         self.advertisement: Advertisement | None = None
         self.min_speed = 0  # HA side minimum speed, set by the number entity
+        self.led_follow = False  # LED brightness follows fan speed (switch entity)
+        self.led_max = 100  # max LED brightness when following (number entity)
         self._pending: dict[str, Any] = {}
         self._unsub_write: CALLBACK_TYPE | None = None
         self._write_lock = asyncio.Lock()
@@ -122,10 +130,39 @@ class MSC230Coordinator(PassiveBluetoothDataUpdateCoordinator):
     @callback
     def async_set_percentage(self, percentage: int) -> None:
         """Set fan speed."""
-        self.async_request(
+        percentage = max(1, percentage)
+        changes = {
             **self._mode_settings(),
-            **{self._speed_key: self.to_device(max(1, percentage))},
-        )
+            self._speed_key: self.to_device(percentage),
+        }
+        if self.led_follow:
+            changes["led_brightness"] = self._led_for(percentage)
+        self.async_request(**changes)
+
+    def _led_for(self, percentage: int) -> int:
+        """LED brightness for a fan percentage when following."""
+        return round(self.led_max * percentage / 100)
+
+    @callback
+    def async_set_led_follow(self, follow: bool) -> None:
+        """Enable/disable LED following; current brightness becomes the max."""
+        self.led_follow = follow
+        if follow:
+            self.led_max = self.target.led_brightness
+            brightness = self._led_for(self.percentage)
+            if brightness != self.target.led_brightness:
+                self.async_request(led_brightness=brightness)
+                return
+        self.async_update_listeners()
+
+    @callback
+    def async_set_led_brightness(self, value: int) -> None:
+        """Set LED brightness, or the max brightness when following."""
+        if self.led_follow:
+            self.led_max = value
+            self.async_request(led_brightness=self._led_for(self.percentage))
+        else:
+            self.async_request(led_brightness=value)
 
     @callback
     def async_set_min_speed(self, value: int) -> None:

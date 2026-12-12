@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from homeassistant.components.number import NumberEntity, NumberMode, RestoreNumber
+from homeassistant.components.number import NumberMode, RestoreNumber
 from homeassistant.const import PERCENTAGE, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -58,8 +58,8 @@ class MSC230MinSpeed(MSC230Entity, RestoreNumber):
         self.coordinator.async_set_min_speed(int(value))
 
 
-class MSC230LedBrightness(MSC230Entity, NumberEntity):
-    """LED brightness."""
+class MSC230LedBrightness(MSC230Entity, RestoreNumber):
+    """LED brightness, or the max brightness when it follows the fan speed."""
 
     _attr_translation_key = "led_brightness"
     _attr_entity_category = EntityCategory.CONFIG
@@ -68,11 +68,19 @@ class MSC230LedBrightness(MSC230Entity, NumberEntity):
     _attr_native_step = 1
     _attr_native_unit_of_measurement = PERCENTAGE
 
+    async def async_added_to_hass(self) -> None:
+        """Restore the max brightness used when following the fan speed."""
+        await super().async_added_to_hass()
+        if (data := await self.async_get_last_number_data()) and data.native_value is not None:
+            self.coordinator.led_max = max(0, min(int(data.native_value), 100))
+
     @property
     def native_value(self) -> float:
         """Return the value."""
+        if self.coordinator.led_follow:
+            return self.coordinator.led_max
         return self.coordinator.target.led_brightness
 
     async def async_set_native_value(self, value: float) -> None:
         """Set the value."""
-        self.coordinator.async_request(led_brightness=int(value))
+        self.coordinator.async_set_led_brightness(int(value))
