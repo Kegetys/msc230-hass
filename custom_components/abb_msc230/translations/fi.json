@@ -1,0 +1,76 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "data": {
+          "address": "Laite"
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Otetaanko {name} käyttöön? Paritus vaatii laitteen nupin kääntämistä."
+      },
+      "pair_failed": {
+        "description": "Paritus epäonnistui. Varmista että laite on kantaman sisällä ja käännä nuppi täysin vasemmalle kun LED alkaa vilkkua. Lähetä yrittääksesi uudelleen."
+      }
+    },
+    "progress": {
+      "pair": "Yhdistetään. Kun LED alkaa vilkkua, käännä nuppi täysin vasemmalle hyväksyäksesi parituksen."
+    },
+    "abort": {
+      "already_configured": "Laite on jo määritetty",
+      "no_devices_found": "MSC230-laitteita ei löytynyt"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "control_mode": "Ohjaustapa"
+        },
+        "data_description": {
+          "control_mode": "Eco-nopeus: tuulettimen nopeus asettaa eco-ohjelman nopeuden, nuppia ei käytetä (ledi vihreä). Miniminopeus: tuulettimen nopeus asettaa miniminopeuden ja nupilla voi säätää sen yläpuolella (ledi punainen)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "control_mode": {
+      "options": {
+        "eco_speed": "Eco-nopeus",
+        "min_speed": "Miniminopeus"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "synchronized": {
+        "name": "Synkronoitu"
+      }
+    },
+    "number": {
+      "min_speed": {
+        "name": "Miniminopeus"
+      },
+      "led_brightness": {
+        "name": "Ledin kirkkaus"
+      }
+    },
+    "sensor": {
+      "speed": {
+        "name": "Nopeus"
+      }
+    },
+    "switch": {
+      "knob_off": {
+        "name": "Salli sammutus nupista"
+      }
+    }
+  },
+  "issues": {
+    "write_failed": {
+      "title": "Asetusten kirjoitus laitteelle {name} epäonnistui",
+      "description": "Laitteen {name} asetusten muuttaminen epäonnistui useasta yrityksestä huolimatta ja muutos hylättiin. Tarkista että laite on Bluetooth-kantaman sisällä ja virrat päällä.\n\nVirhe: {error}\n\nIlmoitus poistuu seuraavan onnistuneen kirjoituksen jälkeen."
+    }
+  }
+}

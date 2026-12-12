@@ -1,0 +1,22 @@
+{
+  "domain": "abb_msc230",
+  "name": "ABB MSC230",
+  "bluetooth": [
+    {
+      "manufacturer_id": 1162,
+      "connectable": true
+    }
+  ],
+  "codeowners": [
+    "@Kegetys"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth_adapters"
+  ],
+  "documentation": "https://github.com/Kegetys/msc230-hass",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/Kegetys/msc230-hass/issues",
+  "requirements": [],
+  "version": "1.0.0"
+}

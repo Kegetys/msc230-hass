@@ -1,0 +1,76 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "data": {
+          "address": "Device"
+        }
+      },
+      "bluetooth_confirm": {
+        "description": "Set up {name}? Pairing requires turning the knob on the device."
+      },
+      "pair_failed": {
+        "description": "Pairing failed. Make sure the device is in range and turn the knob all the way to the left when the LED starts blinking. Submit to retry."
+      }
+    },
+    "progress": {
+      "pair": "Connecting. When the LED starts blinking, turn the knob all the way to the left to accept pairing."
+    },
+    "abort": {
+      "already_configured": "Device is already configured",
+      "no_devices_found": "No MSC230 devices found"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "control_mode": "Control mode"
+        },
+        "data_description": {
+          "control_mode": "Eco speed: the fan speed sets the eco program speed and the knob is not used (LED green). Minimum speed: the fan speed sets the minimum speed and the knob adjusts above it (LED red)."
+        }
+      }
+    }
+  },
+  "selector": {
+    "control_mode": {
+      "options": {
+        "eco_speed": "Eco speed",
+        "min_speed": "Minimum speed"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "synchronized": {
+        "name": "Synchronized"
+      }
+    },
+    "number": {
+      "min_speed": {
+        "name": "Minimum speed"
+      },
+      "led_brightness": {
+        "name": "LED brightness"
+      }
+    },
+    "sensor": {
+      "speed": {
+        "name": "Speed"
+      }
+    },
+    "switch": {
+      "knob_off": {
+        "name": "Allow off from knob"
+      }
+    }
+  },
+  "issues": {
+    "write_failed": {
+      "title": "Writing settings to {name} failed",
+      "description": "Changing the settings of {name} failed after several attempts and the change was discarded. Check that the device is in Bluetooth range and powered.\n\nError: {error}\n\nThis notice clears after the next successful write."
+    }
+  }
+}
