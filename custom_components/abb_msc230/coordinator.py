@@ -190,10 +190,29 @@ class MSC230Coordinator(PassiveBluetoothDataUpdateCoordinator):
 
     @callback
     def async_request(self, **changes: Any) -> None:
-        """Queue settings changes, written after WRITE_DELAY of no new changes."""
+        """Queue settings changes, written after WRITE_DELAY of no new changes.
+
+        Values already in effect (device value or a queued change) are skipped,
+        so repeating the same command doesn't connect to the device.
+        """
+        target = self.target
+        changes = {k: v for k, v in changes.items() if getattr(target, k) != v}
+        if not changes:
+            return
         self._pending.update(changes)
+        # Changes reverted back to the device value need no write. Not while a
+        # write is running: the device may be getting the value just reverted.
+        if not self._write_lock.locked():
+            self._pending = {
+                k: v
+                for k, v in self._pending.items()
+                if getattr(self.settings, k) != v
+            }
         self._write_failures = 0
-        self._schedule_write(WRITE_DELAY)
+        if self._pending:
+            self._schedule_write(WRITE_DELAY)
+        else:
+            self.async_cancel_write()
         self.async_update_listeners()
 
     @callback
@@ -265,7 +284,11 @@ class MSC230Coordinator(PassiveBluetoothDataUpdateCoordinator):
                     exc_info=unexpected,
                 )
                 self._write_failures = 0
-                self._pending = {}
+                # Discard only what this write tried; keep changes made meanwhile
+                # (a write for them is already scheduled)
+                self._pending = {
+                    k: v for k, v in self._pending.items() if pending.get(k) != v
+                }
                 ir.async_create_issue(
                     self.hass,
                     DOMAIN,

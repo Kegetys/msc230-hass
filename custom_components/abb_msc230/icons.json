@@ -1,0 +1,12 @@
+{
+  "entity": {
+    "number": {
+      "led_brightness": { "default": "mdi:lightbulb" },
+      "min_speed": { "default": "mdi:speedometer-slow" }
+    },
+    "switch": {
+      "knob_off": { "default": "mdi:power-cycle" },
+      "led_follow": { "default": "mdi:brightness-auto" }
+    }
+  }
+}
